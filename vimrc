@@ -198,6 +198,7 @@ Plug 'dense-analysis/ale'                   " :lopen and :lclose displays error 
 
 
 " List ends here. Plugins become visible to Vim after this call.
+Plug 'ojroques/vim-oscyank'
 call plug#end()
 
 " First time open vim. Install all plugins
@@ -528,3 +529,9 @@ inoremap <expr> <cr>    pumvisible() ? asyncomplete#close_popup() : "\<cr>"
 
 """ Gin highlighting
 au BufRead,BufNewFile *.gin set filetype=python
+
+augroup RemoteClipboard
+  autocmd!
+  " Send explicit yanks to the terminal clipboard via OSC 52.
+  autocmd TextYankPost * if v:event.operator is 'y' | execute 'OSCYankRegister "' | endif
+augroup END
