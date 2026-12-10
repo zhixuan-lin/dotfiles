@@ -19,7 +19,7 @@
     " mode
     " Formatting code (basically, auto wrap): 
     " - The main difference between `gq` and `gw`: `gq` uses `formatprg` which
-    "   is can call external program while `gw` does not. So the recommandation is
+    "   can call external program while `gw` does not. So the recommandation is
     "   - If you intend to format code (e.g., using black), use `gq`
     "   - If you intend to autowrap code, use `gw`
     " - where to wrap depends on `textwidth` (see `set textwidth?`)
@@ -34,9 +34,16 @@
     "   you can edit. And after you are happy with them you can just <CR> to
     "   execute them
     "   - Alternatively, after you have typed `:` or `/`, you can do `<ctrl-f>` for the same effect.
+    " Search for `foo` and replace with `bar` with vimgrep. We prefer this over argdo
+    " Wrapping the search pattern in / so no need for escape \
+    "   - vim /foo/ **/*.py | cw
+    "   - cdo s/foo/bar/gc | update
+    "   - alternatively you can do `cfdo %s/foo/bar/gc | update`. `cfdo` applies
+    "     to each file instead of each entry in the quickfix list
+    "   - Oneliner vim /foo/ **/*.py | cw | cdo s/foo/bar/gc | update
     " Search and replace in the current folder: https://vi.stackexchange.com/questions/2776/vim-search-replace-all-files-in-current-project-folder
     "   - `args **/*.py`: this populates the arg list. You can view the arg list with `args`
-    "   - `argdo %/to_search/to_replace/gce | update`: here `e` skips the "pattern not found" error
+    "   - `argdo %s/to_search/to_replace/gce | update`: here `e` skips the "pattern not found" error
     " Find and replace: :%s/tofind/toreplace/gc
     "     - %: search all file. You can also visual select then just :s/tofind/toreplace/gc
     "     - g: find each occurence within each line. Otherwise only first occurence
@@ -173,14 +180,21 @@ Plug 'dhruvasagar/vim-prosession'           " Session management. <leader>pc to 
 Plug 'gikmx/vim-ctrlposession'              " <leader>s to switch session
 Plug 'vim-airline/vim-airline'
 Plug 'vim-airline/vim-airline-themes'
-Plug 'airblade/vim-gitgutter'               " next/prev hunk: ]c, [c. Preview/stage/undo: <leader>hp, <leader>hs, <leader>hu
+Plug 'airblade/vim-gitgutter'               " next/prev hunk/change(c): ]c, [c. Preview/stage/undo: <leader>hp, <leader>hs, <leader>hu
 Plug 'Xuyuanp/nerdtree-git-plugin'
 Plug 'embear/vim-localvimrc'
 Plug 'google/vim-searchindex'               " when searching, show any amount of matches
 Plug 'dense-analysis/ale'                   " :lopen and :lclose displays error list. <C-j>, <C-k> navigates between errors.
                                             " Fix with :ALEFix
                                             " You would need to install flake8 and yapf via pip
-                                            "
+ 
+" Maybe switch to fzf later. It supports command fuzzy search. telescope.nvim is
+" also an option if we decided to just use nvim
+" Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }                                           "
+" Plug 'junegunn/fzf.vim'
+" Plug 'nvim-lua/plenary.nvim'
+" Plug 'nvim-telescope/telescope.nvim', { 'tag': '0.1.8' }
+
 
 
 " List ends here. Plugins become visible to Vim after this call.
@@ -230,10 +244,12 @@ set completeopt=menuone,noselect  " Do not show preview window in auto complete
 set shortmess+=c   " Shut off completion messages
 set shortmess-=S   " Show number of matches in searc
 set startofline    " Change cursor location to start of line when doing things like ^U, ^D
-set colorcolumn=81 " column marker
+set colorcolumn=89 " column marker
 " This makes sure that when splitting window, the text in the original window do not move
 " Since lsp-hover calls winrestview, the result won't be the same. I don't know
-" what this function does when window size changes.
+" what this function does when window size changes. 
+" The default `cursor` makes cursor always stays at the same relative
+" position (e.g., 50% of the window). Not good.
 set splitkeep=topline
 
 " - See `help fo-table`
@@ -250,7 +266,7 @@ set splitkeep=topline
 "   python. This is useful for writing doc strings in python. `formatlistpat`
 "   wouldn't work in python because vim cannot recognize ''' style docstring so
 "   it wouldn't do autowrap there.
-set textwidth=80   " Autowrap at 80. This is also used by `gq` and `gw`
+set textwidth=88   " Autowrap at 88. This is also used by `gq` and `gw`
 set formatoptions=cqj
 " For markdown we use `t`. We also disable `indentexpr`, which is defined in
 " `vim-markdown` (used by `vim-polyglot`). It has a weird behavior for new line
@@ -261,7 +277,7 @@ set formatoptions=cqj
 " `b:*,b:-,b:+` which can lead to undesriable behavior.
 " https://github.com/preservim/vim-markdown/issues/126#issuecomment-485579068
 " Having `n` makes it possible to autowrap correctly for numbered lists.
-autocmd FileType markdown setlocal formatoptions=tcqjn indentexpr= comments=b:>,fb:*,fb:-,fb:+
+autocmd FileType markdown setlocal formatoptions=tcqjn textwidth=0 indentexpr= comments=b:>,fb:*,fb:-,fb:+ wrap
 " Make gq use black for Python files if available
 if executable('black')
     autocmd FileType python setlocal formatprg=black\ -q\ -
@@ -410,12 +426,12 @@ let g:lsp_diagnostics_enabled = 0
 " which is not loadable when restoring session and causes error.
 let g:lsp_completion_documentation_enabled = 0
 " Not very useful, and highlighting is messed up
-let g:lsp_signature_help_enabled = 0
+let g:lsp_signature_help_enabled = 1
 " float hover focus does not seem to work properly
 let g:lsp_hover_ui = 'preview'
 " Not used actually
 let g:lsp_preview_float = 1
-let g:lsp_preview_keep_focus = 0
+let g:lsp_preview_keep_focus = 1
 " let g:lsp_diagnostics_highlights_enabled = 0
 " let g:lsp_diagnostics_float_cursor = 1
 " let g:lsp_diagnostics_float_delay = 500
